@@ -1,27 +1,34 @@
 <!DOCTYPE html>
-<html lang="es">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <title>Control de Envases</title>
-  <style>
-    body { font-family: Arial; padding: 20px; background: #f4f4f4; }
-    h2 { text-align: center; }
-    input, button { width: 100%; padding: 10px; margin: 10px 0; }
-    canvas { border: 1px solid #000; width: 100%; height: 200px; }
-    button { background: #2c7be5; color: white; border: none; }
-  </style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; padding: 15px; }
+input, select, button { width: 100%; padding: 10px; margin: 8px 0; }
+canvas { border:1px solid #000; width:100%; height:200px; touch-action:none; }
+button { background:#28a745; color:white; border:none; }
+</style>
 </head>
 <body>
 
-<h2>Entrega de Envases</h2>
+<h2>ADYCA - Control Envases</h2>
 
-<label>Cliente / Recibe:</label>
-<input type="text" id="cliente">
+<input type="text" id="cliente" placeholder="Cliente">
 
-<label>Cantidad de envases:</label>
-<input type="number" id="cantidad">
+<select id="tipo">
+  <option>Entrega</option>
+  <option>Recuperación</option>
+</select>
 
-<label>Firma:</label>
+<select id="envase">
+  <option>20L</option>
+  <option>25L</option>
+</select>
+
+<input type="number" id="cantidad" placeholder="Cantidad">
+
+<input type="text" id="chofer" placeholder="Chofer">
+
 <canvas id="firma"></canvas>
 
 <button onclick="guardar()">Guardar</button>
@@ -31,54 +38,43 @@ let canvas = document.getElementById("firma");
 let ctx = canvas.getContext("2d");
 let dibujando = false;
 
-canvas.addEventListener("mousedown", ()=>dibujando=true);
-canvas.addEventListener("mouseup", ()=>dibujando=false);
-canvas.addEventListener("mousemove", dibujar);
+canvas.width = canvas.offsetWidth;
+canvas.height = canvas.offsetHeight;
 
 canvas.addEventListener("touchstart", ()=>dibujando=true);
-canvas.addEventListener("touchend", ()=>dibujando=false);
+canvas.addEventListener("touchend", ()=>{dibujando=false; ctx.beginPath();});
 canvas.addEventListener("touchmove", function(e){
   let rect = canvas.getBoundingClientRect();
-  let touch = e.touches[0];
-  let x = touch.clientX - rect.left;
-  let y = touch.clientY - rect.top;
+  let t = e.touches[0];
+  let x = t.clientX - rect.left;
+  let y = t.clientY - rect.top;
 
-  ctx.lineWidth = 2;
-  ctx.lineTo(x, y);
+  ctx.lineWidth=2;
+  ctx.lineCap="round";
+  ctx.lineTo(x,y);
   ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x,y);
 });
 
-function dibujar(e) {
-  if (!dibujando) return;
-  ctx.lineWidth = 2;
-  ctx.lineTo(e.offsetX, e.offsetY);
-  ctx.stroke();
-}
-
 function guardar(){
-
   let data = {
     cliente: document.getElementById("cliente").value,
+    tipo: document.getElementById("tipo").value,
+    envase: document.getElementById("envase").value,
     cantidad: document.getElementById("cantidad").value,
+    chofer: document.getElementById("chofer").value,
     firma: canvas.toDataURL()
   };
 
-  fetch(https://script.google.com/macros/s/AKfycbyfS33-RbQnkqNbt-VYF67qO7cJSEYj4kJ4cW4BvyWtWusAmI_28WLmvrwKaGIWqkze/exec, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
+  fetch("https://script.google.com/macros/s/AKfycbyfS33-RbQnkqNbt-VYF67qO7cJSEYj4kJ4cW4BvyWtWusAmI_28WLmvrwKaGIWqkze/exec", {
+    method:"POST",
+    headers: {"Content-Type":"application/json"},
     body: JSON.stringify(data)
   })
-  .then(res => res.text())
-  .then(res => {
-    alert("Guardado correctamente");
-    location.reload();
-  })
-  .catch(err => {
-    alert("Error al guardar");
-    console.log(err);
-  });
-
+  .then(()=>alert("Guardado"))
 }
+</script>
 
+</body>
+</html>
